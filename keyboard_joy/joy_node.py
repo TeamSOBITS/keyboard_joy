@@ -80,7 +80,13 @@ class KeyboardJoy(Node):
         self.enable_input = True
 
     def on_focus_out(self, event):
-        self.enable_input = False
+        # Key releases are not seen without the focus: let go of everything, or the last command goes on forever.
+        with self.lock:
+            self.enable_input = False
+            self.active_axes.clear()
+            self.sticky_axes.clear()
+            self.joy_msg.axes = [0.0] * len(self.joy_msg.axes)
+            self.joy_msg.buttons = [0] * len(self.joy_msg.buttons)
 
     def load_key_mappings(self):
         """Load key mappings and parameters from a YAML file."""
@@ -112,9 +118,9 @@ class KeyboardJoy(Node):
 
     def on_press(self, key):
         """Callback for keyboard key press events."""
-        if not self.enable_input:
-            return
         with self.lock:
+            if not self.enable_input:
+                return
             key_str = self.key_to_string(key)
             if key_str in self.axis_mappings:
                 axis, value, mode = self.axis_mappings[key_str]
@@ -149,7 +155,8 @@ class KeyboardJoy(Node):
     def key_to_string(self, key):
         """Convert keyboard key to string for parameter lookup."""
         if hasattr(key, 'char') and key.char is not None:
-            return key.char
+            # Shift or Caps Lock pressed in between must not hide the release of a held letter.
+            return key.char.lower()
         elif hasattr(key, 'name') and key.name is not None:
             return f'Key.{key.name}'
         else:

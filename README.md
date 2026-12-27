@@ -59,6 +59,8 @@ ros2 launch keyboard_joy keyboard_joy.launch.py config:=/your_path/your_config_f
 
 Replace `/your_path/your_config_file.yaml` with the path to your custom YAML file.
 
+The node opens a "KeyboardJoy Control Window". Click it first: keys only count while it has the focus. When it loses the focus, all buttons and axes return to zero, so a robot does not keep the last command.
+
 ## Configuration
 
 The key mappings for the joystick simulation are configured using a YAML file which allows you to customize which keyboard keys map to specific joystick axes and buttons.
